@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
-  ArrowDownRight,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Code2,
   Database,
@@ -16,511 +17,1009 @@ import {
 } from "lucide-react";
 
 type Theme = "dark" | "light";
+type Language = "id" | "en";
 
-const projects = [
+type Project = {
+  title: string;
+  category: string;
+  description: string;
+  stack: string[];
+  link?: string;
+  github?: string;
+  image?: string;
+};
+
+const translations = {
+  id: {
+    nav: ["Tentang", "Keahlian", "Proyek", "Sertifikat", "Kontak"],
+    welcomeEyebrow: "SELAMAT DATANG DI PORTOFOLIO SAYA",
+    welcomeTitle: "Halo, saya Nanda.",
+    welcomeDescription:
+      "Mahasiswa Ilmu Komputer yang senang menggabungkan desain dan teknologi.",
+    welcomeButton: "Jelajahi Portofolio",
+    availability: "MAHASISWA ILMU KOMPUTER",
+    heroEyebrow: "HALO, SAYA NANDA DEFRIANTI",
+    heroTitle: "Pikiran kreatif,",
+    heroAccent: "developer yang selalu ingin tahu.",
+    heroDescription:
+      "Saya mahasiswa Ilmu Komputer yang tertarik pada frontend development dan desain UI/UX. Saya senang mengubah ide menjadi pengalaman digital yang menarik, fungsional, dan bermakna.",
+    explore: "Lihat Karya Saya",
+    connect: "Mari Terhubung",
+    alwaysLearning: "Selalu Belajar",
+    openOpportunities: "Terbuka untuk Kesempatan",
+    based: "BERDOMISILI DI INDONESIA",
+    photoCaption: "Desain bertemu teknologi.",
+    scroll: "GULIR UNTUK MENJELAJAHI",
+    marquee: [
+      "PENGEMBANGAN FRONTEND",
+      "DESAIN UI/UX",
+      "TEKNOLOGI KREATIF",
+      "TERUS BELAJAR",
+    ],
+    aboutLabel: "01 — KENALI SAYA",
+    aboutTitle: "Sedikit cerita",
+    aboutAccent: "tentang saya.",
+    aboutLead:
+      "Saya mahasiswa Ilmu Komputer yang senang mengeksplorasi perpaduan antara desain, teknologi, dan pemecahan masalah.",
+    aboutParagraph1:
+      "Melalui proyek akademik dan pengalaman kolaborasi, saya telah mempelajari web development, desain UI/UX, database, dan virtual reality. Pengalaman tersebut membantu saya memahami bagaimana sebuah ide dapat diwujudkan menjadi produk digital yang bermanfaat.",
+    aboutParagraph2:
+      "Saya senang mempelajari teknologi baru, mencoba berbagai pendekatan, dan bekerja sama untuk membangun pengalaman yang lebih baik. Saat ini saya berfokus meningkatkan kemampuan frontend development sekaligus terus berkembang sebagai developer.",
+    facts: ["Semester Kuliah", "Ilmu Komputer", "Hal untuk Dipelajari"],
+    skillsLabel: "02 — KEMAMPUAN SAYA",
+    skillsTitle: "Tools &",
+    skillsAccent: "Teknologi.",
+    skillsDescription:
+      "Teknologi dan tools yang telah saya pelajari melalui proses belajar dan proyek akademik.",
+    projectsLabel: "03 — KARYA PILIHAN",
+    projectsTitle: "Hal yang telah",
+    projectsAccent: "saya buat.",
+    projectsDescription:
+      "Kumpulan proyek akademik, eksperimen, dan berbagai hal yang telah saya pelajari.",
+    projectCount: "proyek",
+    projectFooter: "PROYEK AKADEMIK / PERSONAL",
+    projectNumber: "PROYEK",
+    certificatesLabel: "04 — PERJALANAN BELAJAR",
+    certificatesTitle: "Belajar tidak pernah",
+    certificatesAccent: "berhenti.",
+    certificatesDescription:
+      "Pelatihan dan pengalaman belajar yang mendukung perkembangan saya.",
+    training: "PROGRAM PELATIHAN",
+    onlineLearning: "PEMBELAJARAN ONLINE",
+    trainingDuration: "Pelatihan tiga hari · 2026",
+    courseraDescription: "Pembelajaran profesional dan kursus online",
+    courseraDetail: "Tambahkan judul kursus dan tautan sertifikat di sini.",
+    educationLabel: "05 — PENDIDIKAN",
+    educationTitle: "Latar belakang",
+    educationAccent: "akademik saya.",
+    educationStatus: "Mahasiswa S1 · Semester 3",
+    contactLabel: "06 — MARI TERHUBUNG",
+    contactTitle: "Punya ide?",
+    contactAccent: "Mari wujudkan bersama.",
+    contactDescription:
+      "Saya selalu terbuka untuk belajar, berkolaborasi, dan menjelajahi peluang baru. Jangan ragu untuk menghubungi saya!",
+    contactButton: "Hubungi Saya",
+    backToTop: "KEMBALI KE ATAS",
+    footer: "Dirancang & dikembangkan oleh Nanda Defrianti © 2026",
+    categories: [
+      "Pengembangan Web",
+      "Desain UI/UX",
+      "VR & Pengembangan Game",
+      "Proyek Lainnya",
+    ],
+    categoryNames: {
+      "Web Development": "Pengembangan Web",
+      "UI/UX Design": "Desain UI/UX",
+      "VR & Game Development": "VR & Pengembangan Game",
+      "Other Projects": "Proyek Lainnya",
+    },
+    projectDescriptions: {
+      "Melodi Music":
+        "Aplikasi streaming musik dengan fitur menjelajahi lagu, mengelola lagu favorit, dan melihat profil pengguna.",
+      FutsalBook:
+        "Platform pemesanan lapangan futsal yang membantu pengguna menemukan jadwal tersedia dan mengelola pemesanan.",
+      KopiTani:
+        "Platform berbasis web yang menghubungkan petani kopi dengan kedai kopi melalui konsep bisnis ke bisnis.",
+      "Pajak Kilat":
+        "Konsep aplikasi layanan pajak dengan alur pengguna yang jelas, riwayat pembayaran, dan pengalaman profil pengguna.",
+      "Eco Guard":
+        "Konsep aplikasi lingkungan dengan fitur poin reward, statistik lingkungan, dan pengelolaan akun.",
+      TransMate:
+        "Proyek desain berpusat pada pengguna untuk meningkatkan pengalaman layanan transportasi.",
+      "Museum Experience":
+        "Pengalaman museum virtual reality yang dirancang agar pengunjung dapat menjelajahi pameran secara interaktif.",
+      "VR Inventory Grid World":
+        "Proyek virtual reality yang mengeksplorasi interaksi objek dan pengelolaan inventaris dalam lingkungan 3D.",
+      "School Network Simulation":
+        "Simulasi jaringan komputer untuk lingkungan sekolah, termasuk perangkat jaringan dan konfigurasi konektivitas.",
+      "AI Agent Workflow":
+        "Alur kerja AI Agent yang dibuat selama pelatihan IBM dan Hacktiv8 menggunakan otomatisasi dan integrasi database.",
+    },
+  },
+  en: {
+    nav: ["About", "Skills", "Projects", "Certificates", "Contact"],
+    welcomeEyebrow: "WELCOME TO MY PORTFOLIO",
+    welcomeTitle: "Hello, I'm Nanda.",
+    welcomeDescription:
+      "A Computer Science student who enjoys combining design and technology.",
+    welcomeButton: "Explore Portfolio",
+    availability: "COMPUTER SCIENCE STUDENT",
+    heroEyebrow: "HELLO, I'M NANDA DEFRIANTI",
+    heroTitle: "Creative mind,",
+    heroAccent: "curious developer.",
+    heroDescription:
+      "I'm a Computer Science student interested in frontend development and UI/UX design. I enjoy turning ideas into meaningful, functional, and engaging digital experiences.",
+    explore: "Explore My Work",
+    connect: "Let's Connect",
+    alwaysLearning: "Always Learning",
+    openOpportunities: "Open to Opportunities",
+    based: "BASED IN INDONESIA",
+    photoCaption: "Design meets technology.",
+    scroll: "SCROLL TO EXPLORE",
+    marquee: [
+      "FRONTEND DEVELOPMENT",
+      "UI/UX DESIGN",
+      "CREATIVE TECHNOLOGY",
+      "CONTINUOUS LEARNING",
+    ],
+    aboutLabel: "01 — GET TO KNOW ME",
+    aboutTitle: "A little bit",
+    aboutAccent: "about me.",
+    aboutLead:
+      "I'm a Computer Science student who loves exploring the intersection of design, technology, and problem-solving.",
+    aboutParagraph1:
+      "Through academic projects and collaborative experiences, I have explored web development, UI/UX design, databases, and virtual reality. These experiences help me understand how ideas can be transformed into useful digital products.",
+    aboutParagraph2:
+      "I enjoy learning new technologies, experimenting with different approaches, and working with people to build better experiences. I'm currently focusing on improving my frontend development skills while continuing to grow as a developer.",
+    facts: ["University Semester", "Computer Science", "Things to Learn"],
+    skillsLabel: "02 — WHAT I WORK WITH",
+    skillsTitle: "Tools &",
+    skillsAccent: "technologies.",
+    skillsDescription:
+      "Technologies and tools I've explored through learning and academic projects.",
+    projectsLabel: "03 — SELECTED WORK",
+    projectsTitle: "Things I've",
+    projectsAccent: "created.",
+    projectsDescription:
+      "A collection of academic projects, experiments, and things I've learned along the way.",
+    projectCount: "projects",
+    projectFooter: "ACADEMIC / PERSONAL PROJECT",
+    projectNumber: "PROJECT",
+    certificatesLabel: "04 — LEARNING JOURNEY",
+    certificatesTitle: "Learning never",
+    certificatesAccent: "stops.",
+    certificatesDescription:
+      "Training and learning experiences that support my growth.",
+    training: "TRAINING PROGRAM",
+    onlineLearning: "ONLINE LEARNING",
+    trainingDuration: "Three-day training · 2026",
+    courseraDescription: "Professional learning and online courses",
+    courseraDetail: "Add your course title and certificate link here.",
+    educationLabel: "05 — EDUCATION",
+    educationTitle: "My academic",
+    educationAccent: "background.",
+    educationStatus: "Undergraduate Student · Semester 3",
+    contactLabel: "06 — LET'S CONNECT",
+    contactTitle: "Have an idea?",
+    contactAccent: "Let's make it happen.",
+    contactDescription:
+      "I'm always open to learning, collaborating, and exploring new opportunities. Feel free to reach out!",
+    contactButton: "Say Hello",
+    backToTop: "BACK TO TOP",
+    footer: "Designed & built by Nanda Defrianti © 2026",
+    categories: [
+      "Web Development",
+      "UI/UX Design",
+      "VR & Game Development",
+      "Other Projects",
+    ],
+    categoryNames: {
+      "Web Development": "Web Development",
+      "UI/UX Design": "UI/UX Design",
+      "VR & Game Development": "VR & Game Development",
+      "Other Projects": "Other Projects",
+    },
+    projectDescriptions: {
+      "Melodi Music":
+        "A music streaming web application with features for exploring songs, managing likes, and viewing user profiles.",
+      FutsalBook:
+        "A futsal court booking platform that helps users find available schedules and manage their bookings.",
+      KopiTani:
+        "A web-based platform connecting coffee farmers with coffee shops through a business-to-business concept.",
+      "Pajak Kilat":
+        "A tax service application concept focused on a clear user flow, payment history, and user profile experience.",
+      "Eco Guard":
+        "An environmental application concept featuring reward points, environmental statistics, and account management.",
+      TransMate:
+        "A user-centered design project focused on improving the experience of a transportation-related service.",
+      "Museum Experience":
+        "A virtual reality museum experience designed to make exploring exhibits more interactive.",
+      "VR Inventory Grid World":
+        "A virtual reality project exploring object interaction and inventory management in a 3D environment.",
+      "School Network Simulation":
+        "A computer network simulation for a school environment, including network devices and connectivity configuration.",
+      "AI Agent Workflow":
+        "An AI agent workflow built during an IBM and Hacktiv8 training program using automation and database integration.",
+    },
+  },
+};
+
+const projects: Project[] = [
   {
-    number: "01",
-    name: "Melodi Music",
-    category: "Music Streaming Platform",
-    description:
-      "A music streaming web application designed to make discovering, searching, and enjoying music more personal.",
-    role: "UI/UX Designer · Frontend · Backend",
-    tech: ["React", "TypeScript", "Golang", "PostgreSQL"],
-    color: "project-burgundy",
-    link: "https://github.com/maulana-99/kelompok-9",
+    title: "Melodi Music",
+    category: "Web Development",
+    description: "",
+    stack: ["React", "TypeScript", "Tailwind", "Golang", "PostgreSQL"],
+    image: "/projects/melodi-music.png",
+    link: "https://kelompok-9-green.vercel.app",
+    github: "https://github.com/maulana-99/kelompok-9",
   },
   {
-    number: "02",
-    name: "FutsalBook",
-    category: "Booking Platform",
-    description:
-      "A digital platform that simplifies futsal court reservations and helps administrators manage bookings.",
-    role: "Frontend Developer",
-    tech: ["React", "Vite", "Tailwind CSS", "Supabase"],
-    color: "project-green",
-    link: "https://github.com/nandadefrianti-cmd/final_submission_kelompok_10",
+    title: "FutsalBook",
+    category: "Web Development",
+    description: "",
+    stack: ["React", "Vite", "Tailwind", "Supabase"],
+    image: "/projects/futsalbook.png",
+    link: "https://futsal-book-web-app-b7qq.vercel.app/",
+    github:
+      "https://github.com/nandadefrianti-cmd/final_submission_kelompok_10",
   },
   {
-    number: "03",
-    name: "KopiTani",
-    category: "B2B Marketplace",
-    description:
-      "A marketplace concept connecting coffee farmers with coffee shops through a wholesale ordering platform.",
-    role: "Web Developer",
-    tech: ["Laravel", "PHP", "MySQL", "Blade"],
-    color: "project-cream",
-    link: "#contact",
+    title: "KopiTani",
+    category: "Web Development",
+    description: "",
+    stack: ["Laravel", "PHP", "MySQL", "Blade"],
+    image: "/projects/kopitani.png",
+    link: "https://kopitani.ethiodeploy.app/",
+    github: "https://github.com/nandadefrianti-cmd/kopitani.git",
   },
   {
-    number: "04",
-    name: "Museum Experience",
-    category: "Virtual Reality",
+    title: "Menu Planer",
+    category: "Web Development",
+    description: "",
+    stack: ["HTML", "CSS", "JAVASCRIPT"],
+    image: "/projects/menu-planer.png",
+    link: "https://kopitani.ethiodeploy.app/",
+    github: "https://github.com/faridraka/wcd-tubes.git",
+  },
+  {
+    title: "Pajak Kilat",
+    category: "UI/UX Design",
+    description: "",
+    stack: ["Figma", "UI Design", "Prototyping"],
+    image: "/projects/ui-ux/pajak-kilat.png",
+  },
+  {
+    title: "Puma Speedcat",
+    category: "UI/UX Design",
     description:
-      "An interactive virtual museum experience built to explore digital spaces and discover objects in an immersive environment.",
-    role: "Academic Project",
-    tech: ["Unity", "C#"],
-    color: "project-dark",
-    link: "#contact",
+      "A promotional product design showcasing Puma Speedcat with modern typography, product details, and visual storytelling.",
+    stack: ["Figma", "Visual Design", "Typography", "Product Design"],
+    image: "/projects/ui-ux/puma-speedcat.png",
+    link: "https://www.figma.com/design/ibX0tBr69jZTuT51TnDYJd/Poster_sepatu?node-id=9-251&t=vaN3VnzjW7zJqiMr-1",
+  },
+  {
+    title: "TransMate",
+    category: "UI/UX Design",
+    description: "",
+    stack: ["Figma", "Human-Centered Design"],
+    image: "/projects/ui-ux/transmate.png",
+    link: "https://www.figma.com/design/AO5lngxiaA4DpDAJE25VqI/Untitled?node-id=20-427&t=vaN3VnzjW7zJqiMr-1",
+  },
+  {
+    title: "Museum Experience",
+    category: "VR & Game Development",
+    description: "",
+    stack: ["Unity", "C#", "Virtual Reality"],
+    github: "https://github.com/Salwahf-awa/UAS_MUSEUM.git",
+    link: "",
+  },
+  {
+    title: "VR Inventory Grid World",
+    category: "VR & Game Development",
+    description: "",
+    stack: ["Unity", "C#", "VR"],
+    image: "/projects/VR & Game/iventori-grid.png",
+    github: "https://github.com/Salwahf-awa/VR-PROJECT-UTS_INVENTORY.git",
+    link: "https://salwahf-awa.itch.io/vr01-uts-mahasigma",
+  },
+  {
+    title: "School Network Simulation",
+    category: "Other Projects",
+    description: "",
+    stack: ["Cisco Packet Tracer", "Networking"],
+  },
+  {
+    title: "AI Agent Workflow",
+    category: "Other Projects",
+    description: "",
+    stack: ["n8n", "Supabase", "Telegram"],
   },
 ];
 
 const skillGroups = [
   {
-    icon: Palette,
-    title: "UI/UX Design",
-    skills: ["Figma", "Wireframing", "Prototyping", "User Flow", "Design Thinking"],
-  },
-  {
-    icon: Code2,
     title: "Frontend Development",
-    skills: ["HTML", "CSS", "JavaScript", "React", "Tailwind CSS", "TypeScript"],
+    icon: Code2,
+    skills: [
+      ["HTML5", "html5"],
+      ["CSS3", "css3"],
+      ["JavaScript", "javascript"],
+      ["TypeScript", "typescript"],
+      ["React", "react"],
+      ["Tailwind CSS", "tailwindcss"],
+    ],
   },
   {
-    icon: Database,
     title: "Backend & Database",
-    skills: ["Golang", "Laravel", "Node.js", "MySQL", "PostgreSQL", "Supabase"],
+    icon: Database,
+    skills: [
+      ["PHP", "php"],
+      ["Laravel", "laravel"],
+      ["Node.js", "nodejs"],
+      ["Golang", "go"],
+      ["MySQL", "mysql"],
+      ["PostgreSQL", "postgresql"],
+      ["MongoDB", "mongodb"],
+    ],
   },
   {
-    icon: Globe,
-    title: "Tools & Workflow",
-    skills: ["Git", "GitHub", "VS Code", "Canva", "CapCut"],
+    title: "Tools & Design",
+    icon: Palette,
+    skills: [
+      ["Figma", "figma"],
+      ["Canva", "canva"],
+      ["Git", "git"],
+      ["GitHub", "github"],
+      ["Unity", "unity"],
+    ],
   },
+];
+
+const categories = [
+  "Web Development",
+  "UI/UX Design",
+  "VR & Game Development",
+  "Other Projects",
 ];
 
 function App() {
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem("nanda-theme");
+    const saved = localStorage.getItem("portfolio-theme");
+    return saved === "light" ? "light" : "dark";
+  });
 
-    if (saved === "dark" || saved === "light") return saved;
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+  const [language, setLanguage] = useState<Language>(() => {
+    const saved = localStorage.getItem("portfolio-language");
+    return saved === "en" ? "en" : "id";
   });
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [selectedCertificate, setSelectedCertificate] = useState<string | null>(
+    null,
+  );
+
+  const carouselRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const t = translations[language];
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("nanda-theme", theme);
+    localStorage.setItem("portfolio-theme", theme);
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme((current) => (current === "dark" ? "light" : "dark"));
+  useEffect(() => {
+    document.documentElement.lang = language;
+    localStorage.setItem("portfolio-language", language);
+  }, [language]);
+
+  useEffect(() => {
+    if (!sessionStorage.getItem("nanda-welcomed")) {
+      setWelcomeOpen(true);
+      sessionStorage.setItem("nanda-welcomed", "true");
+    }
+  }, []);
+
+  useEffect(() => {
+    const elements = document.querySelectorAll(".reveal");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 },
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollCarousel = (category: string, direction: number) => {
+    const container = carouselRefs.current[category];
+    if (!container) return;
+
+    container.scrollBy({
+      left: direction * container.clientWidth * 0.8,
+      behavior: "smooth",
+    });
   };
 
-  const closeMenu = () => setMenuOpen(false);
-
   const navLinks = [
-    ["Home", "#home"],
-    ["About", "#about"],
-    ["Skills", "#skills"],
-    ["Projects", "#projects"],
-    ["Contact", "#contact"],
+    [t.nav[0], "#about"],
+    [t.nav[1], "#skills"],
+    [t.nav[2], "#projects"],
+    [t.nav[3], "#certificates"],
+    [t.nav[4], "#contact"],
   ];
 
   return (
     <main>
-      {/* NAVIGATION */}
-      <header className="navbar">
-        <a href="#home" className="brand" onClick={closeMenu}>
-          N<span>.</span>
-          <span className="brand-name">NANDA DEFRIANTI</span>
+      {welcomeOpen && (
+        <div className="welcome-screen">
+          <div className="welcome-content">
+            <span className="welcome-mark">ND.</span>
+            <p className="eyebrow">{t.welcomeEyebrow}</p>
+            <h1>
+              {language === "id" ? (
+                <>
+                  Halo, saya <span>Nanda.</span>
+                </>
+              ) : (
+                <>
+                  Hello, I'm <span>Nanda.</span>
+                </>
+              )}
+            </h1>
+            <p className="welcome-description">{t.welcomeDescription}</p>
+            <button
+              className="primary-button"
+              onClick={() => setWelcomeOpen(false)}
+            >
+              {t.welcomeButton} <ArrowUpRight size={17} />
+            </button>
+          </div>
+          <span className="welcome-decoration decoration-one" />
+          <span className="welcome-decoration decoration-two" />
+        </div>
+      )}
+
+      <header className="site-header">
+        <a href="#home" className="brand">
+          ND<span>.</span>
         </a>
 
-        <nav className={`nav-links ${menuOpen ? "nav-open" : ""}`}>
+        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
           {navLinks.map(([label, href]) => (
-            <a href={href} key={label} onClick={closeMenu}>
+            <a key={href} href={href} onClick={() => setMenuOpen(false)}>
               {label}
             </a>
           ))}
         </nav>
 
-        <div className="nav-actions">
+        <div className="header-actions">
+          <div className="language-switch">
+            <button
+              className={
+                language === "id" ? "language-option active" : "language-option"
+              }
+              onClick={() => setLanguage("id")}
+              aria-label="Bahasa Indonesia"
+            >
+              ID
+            </button>
+            <span className="language-divider">/</span>
+            <button
+              className={
+                language === "en" ? "language-option active" : "language-option"
+              }
+              onClick={() => setLanguage("en")}
+              aria-label="English"
+            >
+              EN
+            </button>
+          </div>
+
           <button
-            className="theme-toggle"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            title="Change theme"
+            className="icon-button theme-button"
+            aria-label="Toggle theme"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           >
-            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
           </button>
 
-          <a href="#contact" className="nav-cta">
-            Let's Talk <ArrowUpRight size={16} />
-          </a>
-
           <button
-            className="menu-toggle"
+            className="icon-button mobile-menu-button"
+            aria-label="Toggle menu"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle navigation"
           >
-            {menuOpen ? <X /> : <Menu />}
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
       </header>
 
-      {/* HERO */}
-      <section className="hero section" id="home">
-        <div className="hero-orb orb-one" />
-        <div className="hero-orb orb-two" />
-
-        <div className="hero-content">
+      <section className="hero section-container" id="home">
+        <div className="hero-copy">
           <div className="availability">
-            <span className="availability-dot" />
-            COMPUTER SCIENCE STUDENT
+            <span className="status-dot" />
+            {t.availability}
           </div>
 
-          <p className="eyebrow">
-            HELLO, I'M NANDA <Sparkles size={15} />
-          </p>
-
+          <p className="eyebrow">{t.heroEyebrow}</p>
           <h1>
-            Designing
+            {t.heroTitle}
             <br />
-            <span className="outline-text">Experiences</span>
-            <br />
-            Building <span className="accent-text">Ideas.</span>
+            <span>{t.heroAccent}</span>
           </h1>
 
-          <p className="hero-description">
-            I'm a Computer Science student passionate about creating meaningful
-            digital experiences through UI/UX Design and Web Development.
-          </p>
+          <p className="hero-description">{t.heroDescription}</p>
 
-          <div className="hero-buttons">
-            <a href="#projects" className="button-primary">
-              Explore My Work <ArrowUpRight size={18} />
+          <div className="hero-actions">
+            <a href="#projects" className="primary-button">
+              {t.explore} <ArrowUpRight size={17} />
             </a>
-            <a href="#about" className="button-secondary">
-              More About Me <ArrowDown size={17} />
+            <a href="#contact" className="text-button">
+              {t.connect} <ArrowDown size={16} />
             </a>
           </div>
 
           <div className="hero-socials">
-            <span>FIND ME ON</span>
             <a
               href="https://github.com/nandadefrianti-cmd"
               target="_blank"
               rel="noreferrer"
-              aria-label="GitHub"
             >
-              <Code2 size={18} />
+              GitHub <ArrowUpRight size={13} />
             </a>
-            <a
-              href="https://www.linkedin.com/"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-            >
-              <Globe size={18} />
-            </a>
-            <a href="mailto:nandadefrianti@gmail.com" aria-label="Email">
-              <Mail size={18} />
+            <a href="mailto:nandadefrianti@gmail.com">
+              Email <ArrowUpRight size={13} />
             </a>
           </div>
         </div>
 
         <div className="hero-visual">
-          <div className="visual-label label-top">
-            <span>01 / CREATIVE MIND</span>
+          <div className="photo-frame">
+            <img
+              src="/profile.jpg"
+              alt="Nanda Defrianti"
+              className="profile-photo"
+            />
+            <div className="photo-caption">
+              <span>{t.based}</span>
+              <strong>{t.photoCaption}</strong>
+            </div>
+          </div>
+
+          <div className="floating-note note-top">
             <Sparkles size={16} />
+            <span>{t.alwaysLearning}</span>
           </div>
 
-          <div className="portrait-frame">
-            <div className="portrait-placeholder">
-              <img 
-                src="/profile.jpg" 
-                alt="profile-photo"
-                className="Nanda Deprianti"
-                />
-            </div>
-            <div className="portrait-sticker">
-              <span>DESIGN</span>
-              <span>&</span>
-              <span>CODE</span>
-            </div>
+          <div className="floating-note note-bottom">
+            <span className="status-dot" />
+            <span>{t.openOpportunities}</span>
           </div>
 
-          <div className="floating-card">
-            <span className="floating-icon">
-              <Code2 size={18} />
-            </span>
-            <div>
-              <strong>Creative Developer</strong>
-              <p>Design meets technology.</p>
-            </div>
-          </div>
-
-          <div className="visual-label label-bottom">
-            JAKARTA, INDONESIA <span>✳</span>
-          </div>
+          <div className="hero-orbit" />
         </div>
 
         <a href="#about" className="scroll-indicator">
-          SCROLL TO EXPLORE <ArrowDown size={15} />
+          {t.scroll} <ArrowDown size={14} />
         </a>
       </section>
 
-      {/* MARQUEE */}
       <div className="marquee">
         <div className="marquee-track">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <span key={index}>
-              UI/UX DESIGN <i>✳</i> WEB DEVELOPMENT <i>✳</i> CREATIVE THINKING <i>✳</i>
-            </span>
+          {Array.from({ length: 2 }).map((_, index) => (
+            <div className="marquee-group" key={index}>
+              {t.marquee.map((item) => (
+                <span key={item}>
+                  {item} <i>✳</i>
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>
 
-      {/* ABOUT */}
-      <section className="section about-section" id="about">
-        <div className="section-heading">
-          <span className="section-number">01 — ABOUT ME</span>
-          <span className="section-caption">A LITTLE INTRODUCTION</span>
+      <section className="section-container about-section" id="about">
+        <div className="section-heading reveal">
+          <p className="eyebrow">{t.aboutLabel}</p>
+          <h2>
+            {t.aboutTitle}
+            <br />
+            <span>{t.aboutAccent}</span>
+          </h2>
         </div>
 
-        <div className="about-grid">
-          <div>
-            <h2 className="section-title">
-              Curious mind,
-              <br />
-              <span className="accent-text">creative soul.</span>
-            </h2>
+        <div className="about-content reveal">
+          <p className="about-lead">{t.aboutLead}</p>
+
+          <div className="about-details">
+            <p>{t.aboutParagraph1}</p>
+            <p>{t.aboutParagraph2}</p>
           </div>
 
-          <div className="about-copy">
-            <p className="about-lead">
-              I believe great digital experiences happen when creativity meets
-              thoughtful technology.
-            </p>
-            <p>
-              I'm Nanda Defrianti, a Computer Science student at Cakrawala
-              University. I enjoy exploring the intersection of design and
-              development, transforming ideas into digital experiences that
-              are useful, intuitive, and visually engaging.
-            </p>
-            <p>
-              From designing interfaces in Figma to developing web applications,
-              I love learning new things and challenging myself through projects.
-            </p>
-            <a href="#contact" className="text-link">
-              Let's connect <ArrowUpRight size={17} />
-            </a>
-          </div>
-        </div>
-
-        <div className="about-bottom">
-          <div className="about-stat">
-            <strong>UI/UX</strong>
-            <span>DESIGN INTEREST</span>
-          </div>
-          <div className="about-stat">
-            <strong>WEB</strong>
-            <span>DEVELOPMENT</span>
-          </div>
-          <div className="about-stat">
-            <strong>∞</strong>
-            <span>WILLING TO LEARN</span>
+          <div className="about-facts">
+            <div>
+              <strong>03</strong>
+              <span>{t.facts[0]}</span>
+            </div>
+            <div>
+              <strong>CS</strong>
+              <span>{t.facts[1]}</span>
+            </div>
+            <div>
+              <strong>∞</strong>
+              <span>{t.facts[2]}</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SKILLS */}
-      <section className="section skills-section" id="skills">
-        <div className="section-heading">
-          <span className="section-number">02 — MY EXPERTISE</span>
-          <span className="section-caption">TOOLS & TECHNOLOGIES</span>
+      <section className="skills-section" id="skills">
+        <div className="section-container">
+          <div className="section-heading reveal">
+            <p className="eyebrow">{t.skillsLabel}</p>
+            <h2>
+              {t.skillsTitle} <span>{t.skillsAccent}</span>
+            </h2>
+            <p className="section-description">{t.skillsDescription}</p>
+          </div>
+
+          <div className="skills-grid">
+            {skillGroups.map((group, index) => {
+              const Icon = group.icon;
+
+              return (
+                <article className="skill-card reveal" key={group.title}>
+                  <div className="skill-card-heading">
+                    <span className="skill-icon">
+                      <Icon size={21} />
+                    </span>
+                    <span className="skill-number">0{index + 1}</span>
+                  </div>
+
+                  <h3>{group.title}</h3>
+
+                  <div className="skill-list">
+                    {group.skills.map(([name, slug]) => (
+                      <div className="skill-item" key={name}>
+                        <img
+                          src={`https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${slug}/${slug}-original.svg`}
+                          alt=""
+                          loading="lazy"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
+                        <span>{name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-container projects-section" id="projects">
+        <div className="section-heading reveal">
+          <p className="eyebrow">{t.projectsLabel}</p>
+          <h2>
+            {t.projectsTitle} <span>{t.projectsAccent}</span>
+          </h2>
+          <p className="section-description">{t.projectsDescription}</p>
         </div>
 
-        <h2 className="section-title">
-          Things I love
-          <br />
-          <span className="accent-text">working with.</span>
-        </h2>
-
-        <div className="skills-grid">
-          {skillGroups.map((group, index) => {
-            const Icon = group.icon;
+        <div className="project-categories">
+          {categories.map((category, categoryIndex) => {
+            const categoryProjects = projects.filter(
+              (project) => project.category === category,
+            );
 
             return (
-              <article className="skill-card glass-card" key={group.title}>
-                <div className="skill-card-top">
-                  <span className="skill-icon">
-                    <Icon size={23} />
-                  </span>
-                  <span className="skill-index">0{index + 1}</span>
+              <div className="project-category reveal" key={category}>
+                <div className="category-heading">
+                  <div>
+                    <span className="category-index">0{categoryIndex + 1}</span>
+                    <h3>
+                      {
+                        t.categoryNames[
+                          category as keyof typeof t.categoryNames
+                        ]
+                      }
+                    </h3>
+                    <span className="project-count">
+                      {String(categoryProjects.length).padStart(2, "0")}{" "}
+                      {t.projectCount}
+                    </span>
+                  </div>
+
+                  <div className="carousel-controls">
+                    <button
+                      className="icon-button"
+                      aria-label="Previous projects"
+                      onClick={() => scrollCarousel(category, -1)}
+                    >
+                      <ArrowLeft size={18} />
+                    </button>
+                    <button
+                      className="icon-button"
+                      aria-label="Next projects"
+                      onClick={() => scrollCarousel(category, 1)}
+                    >
+                      <ArrowRight size={18} />
+                    </button>
+                  </div>
                 </div>
-                <h3>{group.title}</h3>
-                <div className="skill-tags">
-                  {group.skills.map((skill) => (
-                    <span key={skill}>{skill}</span>
+
+                <div
+                  className="project-carousel"
+                  ref={(element) => {
+                    carouselRefs.current[category] = element;
+                  }}
+                >
+                  {categoryProjects.map((project, index) => (
+                    <article className="project-card" key={project.title}>
+                      {/* PROJECT IMAGE */}
+                      {project.image && (
+                        <div className="project-card-image">
+                          <img
+                            src={project.image}
+                            alt={`${project.title} preview`}
+                            loading="lazy"
+                          />
+
+                          <span className="project-image-badge">↗</span>
+                        </div>
+                      )}
+
+                      <div className="project-card-top">
+                        <span className="project-card-number">
+                          {t.projectNumber} /{" "}
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+
+                        <span className="project-card-icon">
+                          {category === "UI/UX Design" ? (
+                            <Palette size={21} />
+                          ) : category === "Web Development" ? (
+                            <Globe size={21} />
+                          ) : (
+                            <Code2 size={21} />
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="project-card-content">
+                        <p className="eyebrow">
+                          {
+                            t.categoryNames[
+                              category as keyof typeof t.categoryNames
+                            ]
+                          }
+                        </p>
+                        <h4>{project.title}</h4>
+                        <p className="project-description">
+                          {
+                            t.projectDescriptions[
+                              project.title as keyof typeof t.projectDescriptions
+                            ]
+                          }
+                        </p>
+
+                        <div className="project-tags">
+                          {project.stack.map((item) => (
+                            <span key={item}>{item}</span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="project-card-footer">
+                        <span>{t.projectFooter}</span>
+                        <div>
+                          {project.link && (
+                            <a
+                              href={project.link}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`View ${project.title}`}
+                            >
+                              <ArrowUpRight size={17} />
+                            </a>
+                          )}
+                          {project.github && (
+                            <a
+                              href={project.github}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`${project.title} GitHub`}
+                            >
+                              <Globe size={17} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
                   ))}
                 </div>
-              </article>
+              </div>
             );
           })}
         </div>
       </section>
 
-      {/* PROJECTS */}
-      <section className="section projects-section" id="projects">
-        <div className="section-heading">
-          <span className="section-number">03 — SELECTED WORKS</span>
-          <span className="section-caption">ACADEMIC & PERSONAL PROJECTS</span>
-        </div>
+      <section className="certificates-section" id="certificates">
+        <div className="section-container">
+          <div className="section-heading reveal">
+            <p className="eyebrow">{t.certificatesLabel}</p>
+            <h2>
+              {t.certificatesTitle} <span>{t.certificatesAccent}</span>
+            </h2>
+            <p className="section-description">{t.certificatesDescription}</p>
+          </div>
 
-        <div className="projects-heading">
-          <h2 className="section-title">
-            Ideas into
-            <br />
-            <span className="accent-text">reality.</span>
-          </h2>
-          <p>
-            A collection of projects, experiments, and experiences I've
-            explored throughout my learning journey.
-          </p>
-        </div>
-
-        <div className="projects-grid">
-          {projects.map((project) => (
-            <article className="project-card" key={project.number}>
-              <div className={`project-preview ${project.color}`}>
-                <span className="project-number">
-                  {project.number} / PROJECT
-                </span>
-                <div className="project-art">
-                  <span className="project-art-symbol">
-                    {project.number === "01"
-                      ? "♫"
-                      : project.number === "02"
-                        ? "⚽"
-                        : project.number === "03"
-                          ? "☕"
-                          : "◈"}
+          <div className="certificate-grid">
+            {[
+              {
+                title: "Intelligent by Design: Build an AI Agent",
+                provider: "IBM SkillsBuild",
+                date: "25 November 2026",
+                duration: "3 hours 30 minutes",
+                image: "/certificates/ibm-ai-agent.png",
+                type: "AI & AGENT DEVELOPMENT",
+              },
+              {
+                title: "Build an AI Agent — Credly Badge",
+                provider: "IBM SkillsBuild · Credly",
+                date: "2026",
+                duration: "Digital Badge",
+                image: "/certificates/ibm-ai-agent-badge.png",
+                type: "DIGITAL BADGE",
+              },
+              {
+                title: "Introduction to Large Language Models",
+                provider: "IBM SkillsBuild",
+                date: "24 November 2026",
+                duration: "1 hour 30 minutes",
+                image: "/certificates/ibm-llm.png",
+                type: "ARTIFICIAL INTELLIGENCE",
+              },
+              {
+                title: "Lab: Troubleshoot Your Code Using IBM Bob",
+                provider: "IBM SkillsBuild",
+                date: "23 November 2026",
+                duration: "30 minutes",
+                image: "/certificates/ibm-bob.png",
+                type: "CODING & DEVELOPMENT",
+              },
+            ].map((certificate) => (
+              <article
+                className="certificate-card reveal"
+                key={certificate.image}
+              >
+                <button
+                  type="button"
+                  className="certificate-image-button"
+                  onClick={() => setSelectedCertificate(certificate.image)}
+                  aria-label={`View ${certificate.title}`}
+                >
+                  <img
+                    src={certificate.image}
+                    alt={certificate.title}
+                    className="certificate-image"
+                    loading="lazy"
+                  />
+                  <span className="certificate-zoom">
+                    <ArrowUpRight size={18} />
+                    {language === "id"
+                      ? "Lihat sertifikat"
+                      : "View certificate"}
                   </span>
-                  <span className="project-art-name">{project.name}</span>
+                </button>
+
+                <div className="certificate-card-content">
+                  <span className="certificate-type">{certificate.type}</span>
+                  <h3>{certificate.title}</h3>
+                  <p>{certificate.provider}</p>
+                  <div className="certificate-meta">
+                    <span>{certificate.date}</span>
+                    <span>{certificate.duration}</span>
+                  </div>
                 </div>
-                <a
-                  href={project.link}
-                  target={project.link.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                  className="project-open"
-                  aria-label={`View ${project.name}`}
-                >
-                  <ArrowUpRight size={22} />
-                </a>
-              </div>
-
-              <div className="project-info">
-                <span className="project-category">{project.category}</span>
-                <h3>{project.name}</h3>
-                <p>{project.description}</p>
-                <span className="project-role">{project.role}</span>
-                <div className="project-tech">
-                  {project.tech.map((tech) => (
-                    <span key={tech}>{tech}</span>
-                  ))}
-                </div>
-                <a
-                  href={project.link}
-                  className="project-link"
-                  target={project.link.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                >
-                  Explore Project <ArrowUpRight size={16} />
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* EDUCATION */}
-      <section className="section education-section">
-        <div className="section-heading">
-          <span className="section-number">04 — MY JOURNEY</span>
-          <span className="section-caption">EDUCATION & LEARNING</span>
+              </article>
+            ))}
+          </div>
         </div>
 
-        <h2 className="section-title">
-          Always learning,
-          <br />
-          <span className="accent-text">always growing.</span>
-        </h2>
-
-        <div className="timeline">
-          <article className="timeline-item">
-            <span className="timeline-dot" />
-            <span className="timeline-date">EDUCATION</span>
-            <div>
-              <h3>Cakrawala University</h3>
-              <p>Computer Science</p>
-              <span>Academic journey</span>
-            </div>
-          </article>
-          <article className="timeline-item">
-            <span className="timeline-dot" />
-            <span className="timeline-date">TRAINING</span>
-            <div>
-              <h3>AI Agent for Programming</h3>
-              <p>Hacktiv8 × IBM SkillsBuild</p>
-              <span>Professional learning experience</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* CONTACT */}
-      <section className="section contact-section" id="contact">
-        <div className="contact-decoration">
-          <Sparkles size={35} />
-        </div>
-        <span className="section-number">05 — GET IN TOUCH</span>
-
-        <p className="eyebrow">HAVE AN IDEA IN MIND?</p>
-        <h2>
-          Let's create
-          <br />
-          something <span className="contact-highlight">meaningful.</span>
-        </h2>
-        <p className="contact-description">
-          Have a project, opportunity, or just want to say hello?
-          My inbox is always open.
-        </p>
-
-        <a
-          href="mailto:nandadefrianti@gmail.com"
-          className="button-primary contact-button"
-        >
-          Say Hello <ArrowUpRight size={19} />
-        </a>
-
-        <div className="contact-socials">
-          <a
-            href="https://github.com/nandadefrianti-cmd"
-            target="_blank"
-            rel="noreferrer"
+        {selectedCertificate && (
+          <div
+            className="certificate-modal"
+            onClick={() => setSelectedCertificate(null)}
+            role="presentation"
           >
-            <Code2 size={19} /> GitHub
-          </a>
-          <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">
-            <Globe size={19} /> LinkedIn
-          </a>
-          <a href="mailto:nandadefrianti@gmail.com">
-            <Mail size={19} /> Email
-          </a>
+            <button
+              type="button"
+              className="certificate-modal-close"
+              onClick={() => setSelectedCertificate(null)}
+              aria-label="Close preview"
+            >
+              <X size={24} />
+            </button>
+
+            <img
+              src={selectedCertificate}
+              alt="Certificate preview"
+              className="certificate-modal-image"
+              onClick={(event) => event.stopPropagation()}
+            />
+          </div>
+        )}
+      </section>
+
+      <section className="section-container education-section">
+        <div className="section-heading reveal">
+          <p className="eyebrow">{t.educationLabel}</p>
+          <h2>
+            {t.educationTitle} <span>{t.educationAccent}</span>
+          </h2>
+        </div>
+
+        <div className="education-card reveal">
+          <div className="education-date">2025 — PRESENT</div>
+          <div className="education-info">
+            <h3>Cakrawala University</h3>
+            <p>Computer Science</p>
+            <span>{t.educationStatus}</span>
+          </div>
+          <span className="education-mark">EDU.</span>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="footer">
-        <a href="#home" className="footer-brand">
-          NANDA<span>.</span>
+      <section className="contact-section" id="contact">
+        <div className="section-container contact-content reveal">
+          <p className="eyebrow">{t.contactLabel}</p>
+          <h2>
+            {t.contactTitle}
+            <br />
+            <span>{t.contactAccent}</span>
+          </h2>
+          <p>{t.contactDescription}</p>
+
+          <a href="mailto:nandadefrianti@gmail.com" className="primary-button">
+            {t.contactButton} <Mail size={17} />
+          </a>
+
+          <div className="contact-links">
+            <a
+              href="https://github.com/nandadefrianti-cmd"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub <ArrowUpRight size={14} />
+            </a>
+            <a href="mailto:nandadefrianti@gmail.com">
+              Email <ArrowUpRight size={14} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <a href="#home" className="brand">
+          ND<span>.</span>
         </a>
-        <p>Designed & developed with curiosity by Nanda Defrianti.</p>
-        <a href="#home" className="back-top">
-          BACK TO TOP <ArrowDownRight size={16} />
+        <p>{t.footer}</p>
+        <a href="#home" className="back-to-top">
+          {t.backToTop} ↑
         </a>
       </footer>
     </main>
